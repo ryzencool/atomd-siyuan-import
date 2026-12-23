@@ -1,0 +1,30 @@
+{
+  "$schema": "./atomd/manifest.schema.json",
+  "id": "siyuan-import",
+  "name": "%plugin.name%",
+  "version": "0.1.0",
+  "description": "%plugin.description%",
+  "author": "Ryzen",
+  "authorUrl": "https://github.com/ryzencool",
+  "repo": "ryzencool/atomd-siyuan-import",
+  "icon": "icon.svg",
+  "api": 2,
+  "minApi": "2.3",
+  "contributes": {
+    "commands": [
+      { "id": "siyuan-import.import", "title": "%command.import%", "icon": "download" }
+    ],
+    "settings": [
+      { "key": "folder", "type": "string", "title": "%setting.folder%", "default": "SiYuan", "scope": "synced" },
+      {
+        "key": "mode", "type": "select", "title": "%setting.mode%", "default": "update", "scope": "synced",
+        "options": [
+          { "value": "update", "label": "%mode.update%" },
+          { "value": "skip", "label": "%mode.skip%" },
+          { "value": "copy", "label": "%mode.copy%" }
+        ]
+      }
+    ]
+  },
+  "grants": { "fs": { "read": ["${dataDir}"], "write": ["${dataDir}"] }, "host": ["atomd.dialog.show"] }
+}
