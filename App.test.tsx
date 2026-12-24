@@ -57,7 +57,9 @@ function setup(answers: { button: string; state?: Record<string, unknown> }[], f
       return null;
     },
   };
+  const removed: string[] = [];
   const fs = {
+    unlink: (path: string) => void removed.push(path),
     readFile: (path: string) => {
       if (!(path in files)) throw new Error(`no ${path}`);
       return files[path];
@@ -67,11 +69,11 @@ function setup(answers: { button: string; state?: Record<string, unknown> }[], f
     },
   };
   const options = { host: { ...atomd.host, handlers }, modules: { "fs/promises": fs } };
-  return { atomd, options, settings, modals, storage };
+  return { atomd, options, settings, modals, storage, removed };
 }
 
 test("the notebooks chosen become notes in the folder given", async () => {
-  const { atomd, options, settings, modals } = setup([{ button: "ok", state: { folder: "From SiYuan", "box-1": false } }]);
+  const { atomd, options, settings, modals, removed } = setup([{ button: "ok", state: { folder: "From SiYuan", "box-1": false } }]);
   using app = await open("./App.tsx", options);
   await atomd.command(app, "siyuan-import.import");
   await app.waitUntil(() => atomd.notices.length > 0);
@@ -82,6 +84,8 @@ test("the notebooks chosen become notes in the folder given", async () => {
   expect(atomd.notes.get("From SiYuan/Work/Hello.md")).toContain('siyuan-id: "20250101000001-rootdoc"\n');
   expect(atomd.notes.get("From SiYuan/Work/Hello.md")).toContain("\nfirst words\n");
   expect(settings).toEqual({ folder: "From SiYuan" });
+  // The copy of the ZIP goes once it is unpacked.
+  expect(removed).toEqual(["import/siyuan.zip"]);
 });
 
 test("again: what is there and unchanged is left", async () => {

@@ -114,11 +114,14 @@ async function readExport(): Promise<Export | null> {
   statusBar.set(t("status.unpacking"), { icon: "download" });
   const base = `${WORK}/export`;
   const { files: list } = await call("atomd.data.unzip", { from: picked[0].path, to: base }, { timeout: 0 });
+  // Unpacked, the copy only takes disk space: an export may be gigabytes.
+  await fs.unlink(picked[0].path).catch(() => {});
   const all = [...list];
   // Several notebooks at once: each is an archive of its own inside.
   const inner = list.filter((f) => /(?:^|\/)notebooks\/[^/]+\.sy\.zip$/i.test(f));
   for (const [i, from] of inner.entries()) {
     const { files } = await call("atomd.data.unzip", { from, to: `${base}/notebook-${i}` }, { timeout: 0 });
+    await fs.unlink(from).catch(() => {});
     all.push(...files);
   }
   const found = await scan(base, all, readText);
